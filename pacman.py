@@ -1,7 +1,11 @@
 #Pacman in Python with PyGame
 #https://github.com/hbokmann/Pacman
+import pygame
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+IMAGE_DIR = BASE_DIR / "images"
   
-import pygame._view
   
 black = (0,0,0)
 white = (255,255,255)
@@ -11,13 +15,16 @@ red = (255,0,0)
 purple = (255,0,255)
 yellow   = ( 255, 255,   0)
 
-Trollicon=pygame.image.load('images/Trollman.png')
+Trollicon = pygame.image.load(str(IMAGE_DIR / "Trollman.png"))
 pygame.display.set_icon(Trollicon)
 
-#Add music
-pygame.mixer.init()
-pygame.mixer.music.load('pacman.mp3')
-pygame.mixer.music.play(-1, 0.0)
+# Add music. If the machine has no usable audio device, the game still runs.
+try:
+    pygame.mixer.init()
+    pygame.mixer.music.load(str(BASE_DIR / "pacman.mp3"))
+    pygame.mixer.music.play(-1, 0.0)
+except pygame.error as exc:
+    print(f"Audio disabled: {exc}")
 
 # This class represents the bar at the bottom that the player controls
 class Wall(pygame.sprite.Sprite):
@@ -359,7 +366,7 @@ background.fill(black)
 clock = pygame.time.Clock()
 
 pygame.font.init()
-font = pygame.font.Font("freesansbold.ttf", 24)
+font = pygame.font.Font(str(BASE_DIR / "freesansbold.ttf"), 24)
 
 #default locations for Pacman and monstas
 w = 303-16 #Width
@@ -398,23 +405,23 @@ def startGame():
 
 
   # Create the player paddle object
-  Pacman = Player( w, p_h, "images/Trollman.png" )
+  Pacman = Player(w, p_h, str(IMAGE_DIR / "Trollman.png"))
   all_sprites_list.add(Pacman)
   pacman_collide.add(Pacman)
    
-  Blinky=Ghost( w, b_h, "images/Blinky.png" )
+  Blinky = Ghost(w, b_h, str(IMAGE_DIR / "Blinky.png"))
   monsta_list.add(Blinky)
   all_sprites_list.add(Blinky)
 
-  Pinky=Ghost( w, m_h, "images/Pinky.png" )
+  Pinky = Ghost(w, m_h, str(IMAGE_DIR / "Pinky.png"))
   monsta_list.add(Pinky)
   all_sprites_list.add(Pinky)
    
-  Inky=Ghost( i_w, m_h, "images/Inky.png" )
+  Inky = Ghost(i_w, m_h, str(IMAGE_DIR / "Inky.png"))
   monsta_list.add(Inky)
   all_sprites_list.add(Inky)
    
-  Clyde=Ghost( c_w, m_h, "images/Clyde.png" )
+  Clyde = Ghost(c_w, m_h, str(IMAGE_DIR / "Clyde.png"))
   monsta_list.add(Clyde)
   all_sprites_list.add(Clyde)
 
@@ -544,9 +551,11 @@ def doNext(message,left,all_sprites_list,block_list,monsta_list,pacman_collide,w
       for event in pygame.event.get():
         if event.type == pygame.QUIT:
           pygame.quit()
+          sys.exit()
         if event.type == pygame.KEYDOWN:
           if event.key == pygame.K_ESCAPE:
             pygame.quit()
+            sys.exit()
           if event.key == pygame.K_RETURN:
             del all_sprites_list
             del block_list
@@ -575,6 +584,6 @@ def doNext(message,left,all_sprites_list,block_list,monsta_list,pacman_collide,w
 
       clock.tick(10)
 
-startGame()
-
-pygame.quit()
+if __name__ == "__main__":
+    startGame()
+    pygame.quit()
